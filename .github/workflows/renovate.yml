@@ -27,7 +27,7 @@ jobs:
       # The mise action exchanges it for the release mirror's session token.
       id-token: write
     with:
-      mise-version: 2026.11.10
+      mise-version: 2026.11.15
       visibility: public
       # A scheduled run has no inputs, so it writes.
       dry-run: ${{ inputs.dry-run || false }}
