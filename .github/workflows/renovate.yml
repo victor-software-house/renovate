@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   renovate:
-    uses: victor-software-house/actions/.github/workflows/renovate.yml@9e786c18b901204569f8773fc795e24c7ab4cceb # main, 2026-12-01
+    uses: victor-software-house/actions/.github/workflows/renovate.yml@e91fd8234a40f04748d8fbf335a1cb5195678e8e # main, 2026-12-02
     permissions:
       contents: read
       # The mise action exchanges it for the release mirror's session token.
