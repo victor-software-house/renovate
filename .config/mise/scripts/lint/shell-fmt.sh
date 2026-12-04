@@ -1,24 +1,35 @@
 #!/usr/bin/env bash
-#MISE description="Shell scripts (shellcheck)"
-#MISE tools = { "aqua:koalaman/shellcheck" = "0.11.0" }
 # With files as arguments, it picks the shell scripts out of those.
 # It takes file paths only, so an argument that starts with - is an error.
-# Set shellcheck options in .shellcheckrc.
+# shfmt reads its indent and options from .editorconfig, so this script passes
+# none.
 # With none, it takes every tracked file.
 #
 # A shell script is a regular file that ends in .sh or .bash, or starts with a
 # sh or bash shebang. A deleted file or a link is skipped.
 #
 # The generated paths in the command below are skipped too, as git globs.
-# -x lets shellcheck follow the files a script sources.
+# -d prints the change and exits non-zero instead of rewriting the file.
 set -euo pipefail
 ws='[[:space:]]'
 shebang="^#!${ws}*(/usr/bin/env${ws}+(-S${ws}+)?|/(usr/)?(local/)?bin/)(ba)?sh(${ws}|\$)"
+generated_globs=(
+  'CHANGELOG.md'
+)
 # Reads names that each end in a zero byte, and prints the shell scripts.
 # Only the first 128 characters of a file with another extension are read.
 scripts() {
   while IFS= read -r -d '' file; do
     if [ ! -f "$file" ] || [ -L "$file" ]; then continue; fi
+    skip=0
+    for glob in "${generated_globs[@]}"; do
+      # shellcheck disable=SC2053
+      if [[ ${file#./} == $glob ]]; then
+        skip=1
+        break
+      fi
+    done
+    if [ "$skip" -eq 1 ]; then continue; fi
     case $file in
       *.sh | *.bash) printf '%s\0' "$file" ;;
       *)
@@ -29,18 +40,28 @@ scripts() {
     esac
   done
 }
+files=()
 if [ "$#" -gt 0 ]; then
   for arg in "$@"; do
     case $arg in
       -*)
-        echo "lint:shell takes file paths; set shellcheck options in .shellcheckrc" >&2
+        echo "format:shell takes file paths; set shfmt options in .editorconfig" >&2
         exit 2
         ;;
     esac
   done
-  printf '%s\0' "$@" | scripts | xargs -0 -r shellcheck -x
+  while IFS= read -r -d '' file; do
+    files+=("$file")
+  done < <(printf '%s\0' "$@" | scripts)
 else
+  list=$(mktemp)
+  trap 'rm -f "$list"' EXIT
   git ls-files -z -- \
-    ':(exclude,glob)CHANGELOG.md' |
-    scripts | xargs -0 -r shellcheck -x
+    ':(exclude,glob)CHANGELOG.md' >"$list"
+  while IFS= read -r -d '' file; do
+    files+=("$file")
+  done < <(scripts <"$list")
+fi
+if [ "${#files[@]}" -gt 0 ]; then
+  shfmt -d "${files[@]}"
 fi
