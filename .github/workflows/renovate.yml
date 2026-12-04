@@ -1,7 +1,7 @@
 name: Renovate
 
 on:
-  # Mondays at 09:00 UTC, inside the Monday-morning schedule of Renovate's configuration.
+  # Mondays at 09:00 UTC.
   schedule:
     - cron: "0 9 * * 1"
   # A manual run is a dry run unless dry-run is turned off.
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   renovate:
-    uses: victor-software-house/actions/.github/workflows/renovate.yml@e91fd8234a40f04748d8fbf335a1cb5195678e8e # main, 2026-12-02
+    uses: victor-software-house/actions/.github/workflows/renovate.yml@d959aae5318c6cf08f937280b3df0b4448b6436e # main, 2026-12-04
     permissions:
       contents: read
       # The mise action exchanges it for the release mirror's session token.
