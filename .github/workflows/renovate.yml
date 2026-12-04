@@ -21,13 +21,13 @@ concurrency:
 
 jobs:
   renovate:
-    uses: victor-software-house/actions/.github/workflows/renovate.yml@d959aae5318c6cf08f937280b3df0b4448b6436e # main, 2026-12-04
+    uses: victor-software-house/actions/.github/workflows/renovate.yml@b022610e8d36b4a8fe3f5978417df90ce8575c99 # main, 2026-12-04
     permissions:
       contents: read
       # The mise action exchanges it for the release mirror's session token.
       id-token: write
     with:
-      mise-version: 2026.11.15
+      mise-version: 2026.12.2
       visibility: public
       # A scheduled run has no inputs, so it writes.
       dry-run: ${{ inputs.dry-run || false }}
